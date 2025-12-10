@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Legendary Profile — Ishwor Poudel</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#081126; --card:#071226; --accent1:#00f2fe; --accent2:#4facfe; --muted:#9aa6b2;
+      --glass: rgba(255,255,255,0.03);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;font-family:Inter,system-ui,Segoe UI,Roboto,"Helvetica Neue",Arial;color:#eaf6ff;background:linear-gradient(180deg,#041021 0%, #071022 60%, #041022 100%);-webkit-font-smoothing:antialiased}
+
+    .wrap{min-height:100%;display:flex;align-items:center;justify-content:center;padding:40px}
+    .card{width:980px;max-width:96%;background:linear-gradient(135deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border-radius:18px;padding:28px;display:grid;grid-template-columns:320px 1fr;gap:22px;box-shadow:0 10px 30px rgba(2,6,23,0.6);border:1px solid rgba(255,255,255,0.04)}
+
+    /* left */
+    .left{display:flex;flex-direction:column;gap:16px}
+    .cover{height:120px;border-radius:12px;overflow:hidden;background:linear-gradient(90deg,var(--accent1),var(--accent2));display:flex;align-items:flex-end;justify-content:center;padding:12px}
+    .avatar{width:140px;height:140px;border-radius:50%;border:6px solid rgba(255,255,255,0.06);margin-top:-70px;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden}
+    .avatar img{
+  width:160px;
+  height:160px;
+  border-radius:50%;
+  object-fit:cover;
+  object-position:center;
+  border:6px solid rgba(255,255,255,0.08);
+  box-shadow:0 4px 20px rgba(0,0,0,0.3);
+}
+    .name{font-weight:800;font-size:22px;margin:6px 0}
+    .tag{font-size:14px;color:var(--muted)}
+    .stats{display:flex;gap:10px;flex-wrap:wrap}
+    .stat{background:var(--glass);padding:10px;border-radius:10px;min-width:110px;text-align:center}
+    .stat strong{display:block;font-weight:700}
+    .links{display:flex;flex-direction:column;gap:8px}
+    .social{display:flex;gap:8px;flex-wrap:wrap}
+    .social a{padding:8px 12px;border-radius:10px;background:rgba(255,255,255,0.02);text-decoration:none;color:inherit;font-weight:600}
+
+    /* right */
+    .right{display:flex;flex-direction:column;gap:14px}
+    .about{background:var(--glass);padding:16px;border-radius:12px;min-height:120px}
+    .label{font-size:13px;color:var(--muted);margin-bottom:6px}
+    .info-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .info{background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.015));padding:12px;border-radius:10px}
+    .info div{font-weight:600}
+    .actions{display:flex;gap:10px}
+    .btn{padding:10px 14px;border-radius:10px;border:none;cursor:pointer;font-weight:700}
+    .btn--primary{background:linear-gradient(90deg,var(--accent1),var(--accent2));color:#001}
+    .btn--muted{background:rgba(255,255,255,0.03);color:var(--muted)}
+
+    /* editable style */
+    [contenteditable]{outline:none}
+    .editable:focus{box-shadow:0 0 0 3px rgba(79,172,254,0.12);border-radius:6px}
+
+    /* small screens */
+    @media (max-width:860px){.card{grid-template-columns:1fr;align-items:center}.left{align-items:center}.info-grid{grid-template-columns:1fr}}
+
+    footer{margin-top:12px;text-align:center;color:var(--muted);font-size:13px}
+
+    /* tiny helper for icons */
+    .icon{display:inline-block;vertical-align:middle;width:16px;height:16px;margin-right:8px}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card" role="region" aria-label="Legendary profile card">
+      <div class="left">
+        <div class="cover" id="cover">
+          <div style="text-align:center;color:#001;font-weight:800;padding:6px 14px;border-radius:8px;background:rgba(255,255,255,0.85)">LEGENDARY</div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;align-items:center">
+          <label class="avatar" title="Click to change photo">
+            <img id="avatarImg" src="ishwor.jpg" alt="Your photo"><rect width='100%' height='100%' fill='%23071b2b'/><text x='50%' y='50%' dominant-baseline='middle' text-anchor='middle' font-size='40' fill='%23ffffff'>Photo</text></svg>" alt="Your photo">
+            <input id="avatarInput" type="file" accept="image/*" style="display:none">
+          </label>
+
+          <div style="text-align:center;margin-top:10px">
+            <div id="displayName" class="name editable" contenteditable="true">ishwor poudel</div>
+            <div id="displayTag" class="tag editable" contenteditable="true">Legendary Creator • Developer</div>
+          </div>
+        </div>
+
+        <div class="stats">
+          <div class="stat">
+            <span class="label">Followers</span>
+            <strong id="followers">12.8K</strong>
+          </div>
+          <div class="stat">
+            <span class="label">Following</span>
+            <strong id="following">380</strong>
+          </div>
+          <div class="stat">
+            <span class="label">Rating</span>
+            <strong id="rating">4.9 ★</strong>
+          </div>
+        </div>
+
+        <div class="links" style="width:100%">
+          <div class="label">Contact / Social</div>
+          <div class="social">
+            <a id="phoneLink" href="tel:+977-9812345678">📞 Phone: <span id="phoneText" contenteditable="true">9765646345</span></a>
+            <a id="emailLink" href="mailto:you@example.com">✉️ Email: <span id="emailText" contenteditable="true">ishworpoudel64@gmail.com</span></a>
+            <a id="facebookLink" href="https://www.facebook.com/ishwor.poudel.407913">🔗 Facebook</a>
+            <a id="instaLink" href="#">🔗 Instagram</a>
+            <a id="linkedinLink" href="#">🔗 LinkedIn</a>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="right">
+        <div class="about">
+          <div class="label">About</div>
+          <div id="aboutText" contenteditable="true" class="editable">I am Ishwor Poudel — a passionate creator and developer. I build digital experiences, design clean UI, and share knowledge with the community. Achievements: game marketplace projects, UI designs, and community contributions.</div>
+        </div>
+
+        <div class="info-grid">
+          <div class="info">
+            <div class="label">Age</div>
+            <div id="age" contenteditable="true" class="editable">17</div>
+          </div>
+          <div class="info">
+            <div class="label">Education</div>
+            <div id="education" contenteditable="true" class="editable">+2 clear with A+ grade</div>
+          </div>
+
+          <div class="info">
+            <div class="label">UID / Unique ID</div>
+            <div id="uid" contenteditable="true" class="editable">LEG-00123</div>
+          </div>
+          <div class="info">
+            <div class="label">Website</div>
+            <div id="website" class="editable" contenteditable="true">https://yourwebsite.com</div>
+          </div>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div class="actions">
+            <button class="btn btn--primary" id="downloadVCard">Download vCard</button>
+            <button class="btn btn--muted" id="saveBtn">Save (Local)</button>
+            <button class="btn btn--muted" id="resetBtn">Reset</button>
+          </div>
+          <div style="text-align:right;color:var(--muted)">Share: <button class="btn btn--muted" id="shareBtn">Share Profile</button></div>
+        </div>
+
+        <div style="background:transparent;padding-top:8px;color:var(--muted);font-size:13px">Tip: Click your name, bio, or fields to edit. Click the avatar to upload your photo. Save stores your profile in the browser so it persists on this device.</div>
+
+      </div>
+    </div>
+  </div>
+
+  <footer>Designed with ❤️ — Edit as you like. (English)</footer>
+
+<script>
+// small JS to handle avatar upload, save/load, vCard, share
+const avatarInput = document.getElementById('avatarInput');
+const avatarImg = document.getElementById('avatarImg');
+const avatarLabel = document.querySelector('.avatar');
+avatarLabel.addEventListener('click', ()=> avatarInput.click());
+avatarInput.addEventListener('change', (e)=>{
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = () => avatarImg.src = reader.result;
+  reader.readAsDataURL(file);
+});
+
+// save/load to localStorage
+function readFields(){
+  return {
+    name: document.getElementById('displayName').innerText.trim(),
+    tag: document.getElementById('displayTag').innerText.trim(),
+    about: document.getElementById('aboutText').innerText.trim(),
+    phone: document.getElementById('phoneText').innerText.trim(),
+    email: document.getElementById('emailText').innerText.trim(),
+    age: document.getElementById('age').innerText.trim(),
+    education: document.getElementById('education').innerText.trim(),
+    uid: document.getElementById('uid').innerText.trim(),
+    website: document.getElementById('website').innerText.trim(),
+    avatar: avatarImg.src
+  }
+}
+
+function saveLocal(){
+  const data = readFields();
+  localStorage.setItem('legendary_profile', JSON.stringify(data));
+  alert('Profile saved locally on this browser.');
+}
+
+function loadLocal(){
+  const raw = localStorage.getItem('legendary_profile');
+  if(!raw) return;
+  const data = JSON.parse(raw);
+  try{
+    document.getElementById('displayName').innerText = data.name || 'Your Name';
+    document.getElementById('displayTag').innerText = data.tag || '';
+    document.getElementById('aboutText').innerText = data.about || '';
+    document.getElementById('phoneText').innerText = data.phone || '';
+    document.getElementById('emailText').innerText = data.email || '';
+    document.getElementById('age').innerText = data.age || '';
+    document.getElementById('education').innerText = data.education || '';
+    document.getElementById('uid').innerText = data.uid || '';
+    document.getElementById('website').innerText = data.website || '';
+    if(data.avatar) avatarImg.src = data.avatar;
+  }catch(e){console.warn('loadLocal failed', e)}
+}
+
+// reset function
+function resetAll(){
+  if(!confirm('Reset profile to defaults?')) return;
+  localStorage.removeItem('legendary_profile');
+  location.reload();
+}
+
+document.getElementById('saveBtn').addEventListener('click', saveLocal);
+document.getElementById('resetBtn').addEventListener('click', resetAll);
+
+// vCard generator
+function makeVCard(){
+  const f = readFields();
+  const v = [
+    'BEGIN:VCARD',
+    'VERSION:3.0',
+    `FN:${f.name}`,
+    `N:${f.name}`,
+    `ORG:${f.tag}`,
+    `TITLE:${f.education}`,
+    `TEL;TYPE=CELL:${f.phone}`,
+    `EMAIL:${f.email}`,
+    `URL:${f.website}`,
+    'END:VCARD'
+  ].join('\n');
+  const blob = new Blob([v], {type:'text/vcard'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = (f.name||'profile') + '.vcf';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+document.getElementById('downloadVCard').addEventListener('click', makeVCard);
+
+// share profile (uses Web Share if available) - share HTML snapshot
+async function shareProfile(){
+  const data = readFields();
+  const html = `<strong>${data.name}</strong>\n${data.tag}\n\n${data.about}`;
+  if(navigator.share){
+    try{ await navigator.share({title: data.name, text: html, url: data.website}); }
+    catch(e){alert('Share was cancelled or not supported.');}
+  }else{
+    // fallback: copy to clipboard
+    try{ await navigator.clipboard.writeText(`${data.name} - ${data.tag}\n${data.about}\n${data.website}`); alert('Profile copied to clipboard. Paste where you like.'); }
+    catch(e){ alert('Your browser does not support sharing or clipboard write.'); }
+  }
+}
+
+document.getElementById('shareBtn').addEventListener('click', shareProfile);
+
+// small enhancement: clickable social links update when saved
+function updateLinks(){
+  document.getElementById('phoneLink').href = 'tel:' + document.getElementById('phoneText').innerText.trim();
+  document.getElementById('emailLink').href = 'mailto:' + document.getElementById('emailText').innerText.trim();
+  document.getElementById('facebookLink').href = document.getElementById('website').innerText.trim() || '#';
+}
+
+// update links whenever editable loses focus
+document.querySelectorAll('[contenteditable]').forEach(el=> el.addEventListener('blur', updateLinks));
+
+// initial load
+loadLocal(); updateLinks();
+</script>
+</body>
+</html>

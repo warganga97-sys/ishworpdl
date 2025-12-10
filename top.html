@@ -1,0 +1,486 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Legendary Market — Final</title>
+<style>
+:root{
+  --bg:#041522; --panel:#0b2239; --accent1:#00f2fe; --accent2:#4facfe;
+  --glow: 0 10px 30px rgba(79,172,254,0.10);
+  --good:#00ff88; --muted:#9fb8cf;
+}
+*{box-sizing:border-box}
+body{
+  margin:0; font-family:Inter,system-ui,Arial; background:linear-gradient(180deg,var(--bg),#071b2f);
+  color:#eaf6ff; -webkit-font-smoothing:antialiased;
+}
+header{
+  position:fixed; left:0; right:0; top:0; height:72px; display:flex; align-items:center; padding:12px 20px;
+  background:linear-gradient(90deg, rgba(2,12,22,0.85), rgba(6,20,30,0.9)); z-index:1200; gap:16px; box-shadow:var(--glow);
+}
+.brand{font-weight:800; color:var(--accent1); font-size:20px}
+.nav{display:flex; gap:8px; margin-left:16px}
+.nav button{
+  background:transparent; border:1px solid transparent; padding:8px 12px; border-radius:10px;
+  color:#dff6ff; font-weight:700; cursor:pointer; transition:all .12s;
+}
+.nav button:hover{ transform:translateY(-2px); box-shadow:var(--glow) }
+.nav button.active{ background:linear-gradient(90deg,var(--accent1),var(--accent2)); color:#02121a; border-color: rgba(255,255,255,0.05) }
+
+.wrap{display:flex; gap:20px; padding:96px 20px 40px 20px; min-height:calc(100vh - 96px)}
+.left{flex:2}
+.right{flex:1; max-width:520px}
+
+/* search bar */
+.searchRow { display:flex; gap:10px; align-items:center; margin-bottom:14px }
+.searchInput{flex:1; padding:10px 12px; border-radius:10px; border:1px solid rgba(255,255,255,0.06); background:#041424; color:inherit; outline:none}
+.searchLabel{color:var(--muted); font-weight:700; margin-right:6px}
+
+/* grid */
+.grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:18px}
+.card{background:var(--panel); border-radius:12px; overflow:hidden; box-shadow:var(--glow); position:relative; transition:transform .16s}
+.card:hover{transform:translateY(-6px)}
+.media{height:170px; background:#06121a; display:flex; align-items:center; justify-content:center; overflow:hidden}
+.media img{width:100%; height:170px; object-fit:cover; display:block; cursor:pointer}
+.card-body{padding:12px}
+.title{color:var(--accent1); font-weight:800; font-size:16px; margin-bottom:6px; text-transform:capitalize}
+.desc{color:var(--muted); font-size:13px; margin-bottom:6px}
+.meta{color:var(--muted); font-size:13px}
+.controls{display:flex; align-items:center; gap:10px; margin-top:10px}
+.buy{background:var(--good); color:#011; padding:8px 12px; border-radius:10px; font-weight:800; text-decoration:none}
+.badge{padding:6px 10px; border-radius:999px; font-weight:800; font-size:12px}
+.badge.legend{background:linear-gradient(90deg,#ffd54a,#ff9e00); color:#1a1200}
+.badge.high{background:#ff6b6b;color:#fff}
+.badge.medium{background:#f8b400;color:#111}
+.badge.low{background:#9da6b5;color:#071018}
+
+/* 3-dot menu */
+.menu-btn{position:absolute; top:10px; right:10px; background:rgba(255,255,255,0.06); border-radius:8px; padding:6px 8px; cursor:pointer}
+.menu{position:absolute; top:42px; right:10px; background:#071a2b; border-radius:8px; box-shadow:var(--glow); overflow:hidden; display:none; z-index:1300}
+.menu button{display:block; width:160px; padding:10px 12px; background:transparent; border:none; color:#dff6ff; text-align:left; cursor:pointer}
+.menu button:hover{background:rgba(255,255,255,0.03)}
+
+/* right panel */
+.panel{background:linear-gradient(180deg, rgba(6,20,30,0.9), rgba(7,29,46,0.9)); padding:18px; border-radius:12px; box-shadow:var(--glow)}
+.panel h3{margin:0 0 8px 0; color:var(--accent2)}
+.field{margin-top:12px}
+.input{width:100%; padding:12px; border-radius:10px; border:1px solid rgba(255,255,255,0.04); background:#041424; color:inherit; outline:none}
+.small{font-size:13px; color:var(--muted)}
+.add{margin-top:14px; width:100%; padding:12px; border-radius:10px; border:none; font-weight:800; background:linear-gradient(90deg,var(--accent1),var(--accent2)); color:#02121a; cursor:pointer}
+.clear{margin-top:10px; width:100%; padding:12px; border-radius:10px; border:none; font-weight:800; background:#ff6b6b; color:#fff; cursor:pointer}
+.preview{height:150px; border-radius:10px; background:#05111a; margin-top:10px; display:flex; align-items:center; justify-content:center; overflow:hidden}
+.preview img{max-width:100%; max-height:100%; object-fit:contain}
+
+/* bottom home */
+.bottom-home { display:flex; justify-content:flex-end; padding:12px 20px 40px 20px; }
+.bottom-home button { background:linear-gradient(90deg,#ffd254,#ff7a00); color:#031018; padding:10px 14px; border-radius:10px; font-weight:800; border:none; cursor:pointer; }
+
+/* empty */
+.empty{padding:30px; text-align:center; color:var(--muted); background:linear-gradient(180deg, rgba(0,0,0,0.06), transparent); border-radius:10px}
+
+/* full screen viewer */
+#imgModal{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.95);display:none;align-items:center;justify-content:center;z-index:5000}
+#imgModal img{max-width:98%;max-height:98%;border-radius:12px;box-shadow:0 12px 40px rgba(0,0,0,0.6)}
+
+/* responsive */
+@media (max-width:980px){
+  .wrap{flex-direction:column; padding:120px 14px 30px 14px}
+  .right{max-width:100%}
+  header{height:auto}
+  .nav button{padding:8px 10px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div style="display:flex;align-items:center;gap:12px;">
+    <div class="brand">Legendary Market</div>
+    <nav class="nav" role="navigation" aria-label="Game categories">
+      <button id="nav-ff" class="active" onclick="setGame('freefire')">Free Fire</button>
+      <button id="nav-pubg" onclick="setGame('pubg')">PUBG</button>
+      <button id="nav-cod" onclick="setGame('cod')">Call of Duty</button>
+      <button id="nav-other" onclick="setGame('other')">Other</button>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap">
+  <main class="left">
+    <div class="searchRow">
+      <span class="searchLabel">Search:</span>
+      <input id="searchInput" class="searchInput" placeholder="Search by title, owner, description..." />
+    </div>
+
+    <div id="grid" class="grid"></div>
+    <div id="empty" class="empty" style="display:none">Select a game and add products from the right panel.</div>
+  </main>
+
+  <aside class="right">
+    <div class="panel">
+      <h3>Add / Edit Product</h3>
+
+      <div class="field">
+        <label class="small">Game</label>
+        <select id="formGame" class="input">
+          <option value="freefire">Free Fire</option>
+          <option value="pubg">PUBG</option>
+          <option value="cod">Call of Duty</option>
+          <option value="other">Other</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label class="small">Owner</label>
+        <input id="owner" class="input" placeholder="Owner name (e.g. legendaryshop)" />
+      </div>
+
+      <div class="field">
+        <label class="small">Product title</label>
+        <input id="title" class="input" placeholder="e.g. 560 Diamonds + bonus" />
+      </div>
+
+      <div class="field">
+        <label class="small">Description</label>
+        <textarea id="description" class="input" placeholder="Short description (e.g. quick delivery, live stock)" rows="3"></textarea>
+      </div>
+
+      <div class="field">
+        <label class="small">Quality</label>
+        <select id="quality" class="input">
+          <option value="legend">Legendary</option>
+          <option value="high">High</option>
+          <option value="medium">Medium</option>
+          <option value="low">Low</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label class="small">Upload image (from device)</label>
+        <input id="fileInput" class="input" type="file" accept="image/*" />
+        <div class="preview" id="preview"><div class="small">No image selected</div></div>
+        <div class="small">Image will be converted to Base64 and saved locally (persists across reloads).</div>
+      </div>
+
+      <div class="field">
+        <label class="small">WhatsApp number (with country code e.g. 97798...)</label>
+        <input id="wa" class="input" placeholder="97798XXXXXXXX" />
+      </div>
+
+      <button id="saveBtn" class="add">Add product</button>
+      <button id="clearBtn" class="clear">Clear all products (all games)</button>
+    </div>
+  </aside>
+</div>
+
+<!-- bottom home -->
+<div class="bottom-home">
+  <button onclick="backToHome()">Back to Home</button>
+</div>
+
+<!-- FULLSCREEN IMAGE MODAL -->
+<div id="imgModal"><img id="imgModalPic" alt="preview"></div>
+
+<script>
+/* ===== Data model & helpers =====
+Product: { id, owner, title, description, quality, imageData(base64), wa, createdAt }
+Storage keys: lm_freefire, lm_pubg, lm_cod, lm_other
+*/
+const GAMES = ['freefire','pubg','cod','other'];
+const STORAGE_PREFIX = 'lm_';
+let currentGame = 'freefire';
+let editingId = null;
+
+const grid = document.getElementById('grid');
+const empty = document.getElementById('empty');
+const fileInput = document.getElementById('fileInput');
+const preview = document.getElementById('preview');
+const saveBtn = document.getElementById('saveBtn');
+const clearBtn = document.getElementById('clearBtn');
+const searchInput = document.getElementById('searchInput');
+const imgModal = document.getElementById('imgModal');
+const imgModalPic = document.getElementById('imgModalPic');
+
+function storageKey(game){ return STORAGE_PREFIX + game; }
+function read(game){ try{ return JSON.parse(localStorage.getItem(storageKey(game)) || '[]') } catch(e){ return [] } }
+function write(game, arr){ localStorage.setItem(storageKey(game), JSON.stringify(arr)) }
+
+// escape small helper
+function escapeHtml(s){ return String(s||'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;') }
+function uid(){ return 'p'+Date.now()+Math.floor(Math.random()*9000) }
+function cap(s){ return s && s[0].toUpperCase()+s.slice(1) }
+
+/* set active nav & current game */
+function setGame(game){
+  currentGame = game;
+  document.querySelectorAll('header .nav button').forEach(b=>b.classList.remove('active'));
+  const map = { freefire:'nav-ff', pubg:'nav-pubg', cod:'nav-cod', other:'nav-other' };
+  if(document.getElementById(map[game])) document.getElementById(map[game]).classList.add('active');
+
+  // set form selection to same game
+  const sel = document.getElementById('formGame');
+  if(sel) sel.value = game;
+  renderGrid(); // show products for this game
+}
+
+/* render grid for currentGame, optionally filtered by search */
+function renderGrid(){
+  const products = read(currentGame);
+  const q = (searchInput.value || '').trim().toLowerCase();
+
+  grid.innerHTML = '';
+  if(!products.length){
+    empty.style.display = 'block';
+    empty.textContent = 'No products. Add some from the right panel.';
+    return;
+  }
+  // filter by search if present
+  const filtered = products.filter(p => {
+    if(!q) return true;
+    return (p.title||'').toLowerCase().includes(q) || (p.owner||'').toLowerCase().includes(q) || (p.description||'').toLowerCase().includes(q);
+  });
+
+  if(!filtered.length){
+    empty.style.display = 'block';
+    empty.textContent = 'No products match your search.';
+    return;
+  } else {
+    empty.style.display = 'none';
+    empty.textContent = '';
+  }
+
+  // newest first
+  filtered.slice().reverse().forEach(p => {
+    const el = document.createElement('div'); el.className='card';
+    el.innerHTML = `
+      <div class="menu-btn" aria-hidden>⋮</div>
+      <div class="media">${p.imageData?`<img src="${p.imageData}" class="card-img" alt="">`:'<div style="color:#8fa9bf">No image</div>'}</div>
+      <div class="card-body">
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <div style="max-width:66%">
+            <div class="title">${escapeHtml(p.title)}</div>
+            <div class="desc">${escapeHtml(p.description)}</div>
+            <div class="meta">Owner: ${escapeHtml(p.owner)}</div>
+          </div>
+          <div style="text-align:right">
+            <div class="badge ${p.quality}">${p.quality==='legend'?'LEGENDARY':p.quality.toUpperCase()}</div>
+          </div>
+        </div>
+        <div class="controls">
+          <a class="buy" href="#" data-wa="${escapeHtml(p.wa)}">Buy</a>
+          <div style="flex:1"></div>
+        </div>
+      </div>
+      <div class="menu" aria-hidden>
+        <button class="edit-btn">Edit</button>
+        <button class="delete-btn">Delete</button>
+      </div>
+    `;
+    grid.appendChild(el);
+
+    const menuBtn = el.querySelector('.menu-btn');
+    const menu = el.querySelector('.menu');
+
+    menuBtn.addEventListener('click', (ev)=>{
+      ev.stopPropagation();
+      // close other menus then open this
+      document.querySelectorAll('.menu').forEach(m=>m.style.display='none');
+      menu.style.display = 'block';
+    });
+
+    // buy action
+    const buy = el.querySelector('.buy');
+    buy.addEventListener('click', (ev)=>{
+      ev.preventDefault();
+      const wa = buy.dataset.wa || '';
+      if(!wa) return alert('No WhatsApp number for this product.');
+      const txt = encodeURIComponent(`Hi, I want to buy "${p.title}" (Game: ${cap(currentGame)})`);
+      window.open(`https://wa.me/${wa}?text=${txt}`,'_blank');
+    });
+
+    // edit
+    el.querySelector('.edit-btn').addEventListener('click', ()=>{
+      menu.style.display='none';
+      startEdit(p.id);
+    });
+    // delete
+    el.querySelector('.delete-btn').addEventListener('click', ()=>{
+      menu.style.display='none';
+      if(confirm('Delete this product?')) deleteById(p.id);
+    });
+  });
+
+  // wire full-screen viewer after grid renders
+  document.querySelectorAll('.card-img').forEach(img=>{
+    img.addEventListener('click', ()=> {
+      imgModalPic.src = img.src;
+      imgModal.style.display = 'flex';
+      // prevent background scrolling on mobile while open
+      document.body.style.overflow = 'hidden';
+    });
+  });
+}
+
+/* add/update logic */
+fileInput.addEventListener('change', async ()=> {
+  const f = fileInput.files[0];
+  preview.innerHTML = '';
+  if(!f){ preview.innerHTML = '<div class="small">No image selected</div>'; delete preview.dataset.imageBase; return; }
+  // temporary object URL preview
+  const url = URL.createObjectURL(f);
+  const img = document.createElement('img'); img.src = url;
+  preview.appendChild(img);
+  // convert to base64
+  try{
+    const base = await fileToBase64(f);
+    preview.dataset.imageBase = base;
+  }catch(err){
+    console.error(err);
+    alert('Could not read image file. Try another file.');
+    preview.innerHTML = '<div class="small">No image selected</div>';
+    delete preview.dataset.imageBase;
+  }
+});
+
+function fileToBase64(file){
+  return new Promise((res,rej)=>{
+    const reader = new FileReader();
+    reader.onload = ()=> res(reader.result);
+    reader.onerror = rej;
+    reader.readAsDataURL(file);
+  });
+}
+
+saveBtn.addEventListener('click', ()=> {
+  const game = document.getElementById('formGame').value;
+  const owner = document.getElementById('owner').value.trim();
+  const title = document.getElementById('title').value.trim();
+  const description = document.getElementById('description').value.trim();
+  const quality = document.getElementById('quality').value;
+  const wa = document.getElementById('wa').value.trim();
+  const imageBase = preview.dataset.imageBase || null;
+
+  if(!owner || !title || !wa){ alert('Please fill Owner, Title and WhatsApp number.'); return; }
+
+  let list = read(game);
+
+  if(editingId){
+    // update existing
+    const idx = list.findIndex(x=>x.id===editingId);
+    if(idx===-1){
+      // maybe in other game
+      for(const g of GAMES){
+        const arr = read(g);
+        const i = arr.findIndex(x=>x.id===editingId);
+        if(i!==-1){
+          arr[i].owner = owner; arr[i].title = title; arr[i].description = description; arr[i].quality = quality; arr[i].wa = wa;
+          if(imageBase) arr[i].imageData = imageBase;
+          write(g, arr);
+          break;
+        }
+      }
+      editingId = null;
+      saveBtn.textContent = 'Add product';
+      setGame(game);
+      renderGrid();
+      alert('Product updated.');
+      clearForm();
+      return;
+    }
+    list[idx].owner = owner; list[idx].title = title; list[idx].description = description; list[idx].quality = quality; list[idx].wa = wa;
+    if(imageBase) list[idx].imageData = imageBase;
+    write(game, list);
+    editingId = null;
+    saveBtn.textContent = 'Add product';
+    alert('Product updated.');
+  } else {
+    // create new
+    const item = { id: uid(), owner, title, description, quality, imageData: imageBase, wa, createdAt: Date.now() };
+    list.push(item);
+    write(game, list);
+    alert('Product added.');
+  }
+
+  clearForm();
+  setGame(game);
+  renderGrid();
+});
+
+/* start edit */
+function startEdit(id){
+  for(const g of GAMES){
+    const arr = read(g);
+    const p = arr.find(x=>x.id===id);
+    if(p){
+      editingId = id;
+      document.getElementById('formGame').value = g;
+      document.getElementById('owner').value = p.owner;
+      document.getElementById('title').value = p.title;
+      document.getElementById('description').value = p.description || '';
+      document.getElementById('quality').value = p.quality;
+      document.getElementById('wa').value = p.wa;
+      preview.innerHTML = p.imageData ? `<img src="${p.imageData}">` : '<div class="small">No image selected</div>';
+      preview.dataset.imageBase = p.imageData || '';
+      saveBtn.textContent = 'Save changes';
+      setGame(g);
+      window.scrollTo({top:0,behavior:'smooth'});
+      return;
+    }
+  }
+  alert('Product not found.');
+}
+
+/* delete & clear */
+function deleteById(id){
+  for(const g of GAMES){
+    let arr = read(g);
+    const newArr = arr.filter(x=>x.id!==id);
+    if(newArr.length !== arr.length){
+      write(g,newArr);
+      renderGrid();
+      return;
+    }
+  }
+}
+
+clearBtn.addEventListener('click', ()=> {
+  if(!confirm('Delete ALL products in ALL games? This cannot be undone.')) return;
+  GAMES.forEach(g => localStorage.removeItem(storageKey(g)));
+  clearForm();
+  renderGrid();
+  alert('All products removed.');
+});
+
+/* helpers */
+function storageKey(g){ return STORAGE_PREFIX + g; }
+function key(g){ return STORAGE_PREFIX + g; }
+function clearForm(){ document.getElementById('owner').value=''; document.getElementById('title').value=''; document.getElementById('description').value=''; document.getElementById('quality').value='legend'; document.getElementById('wa').value=''; fileInput.value=''; preview.innerHTML='<div class="small">No image selected</div>'; delete preview.dataset.imageBase; editingId=null; saveBtn.textContent='Add product' }
+
+/* search handler */
+searchInput.addEventListener('input', ()=> renderGrid());
+
+/* full-screen modal close */
+imgModal.addEventListener('click', ()=> {
+  imgModal.style.display = 'none';
+  document.body.style.overflow = '';
+});
+
+/* bottom 'Back to Home' behavior */
+function backToHome(){
+  // reset to Free Fire and scroll up
+  setGame('freefire');
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+/* clicks outside close menus */
+document.addEventListener('click', ()=> document.querySelectorAll('.menu').forEach(m=>m.style.display='none'));
+
+/* initial load */
+(function init(){
+  setGame('freefire');
+  renderGrid();
+})();
+</script>
+</body>
+</html>

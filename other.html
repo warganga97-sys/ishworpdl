@@ -1,0 +1,555 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Legendary Market — Clean Edition</title>
+<style>
+  :root{
+    --bg:#041326; --card:#071926; --accent1:#00f2fe; --accent2:#4facfe;
+    --muted:#9fbdd8; --success:#38f9d7; --danger:#ff6b6b;
+    font-family: Inter, Roboto, system-ui, Arial, sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0; background:linear-gradient(180deg,var(--bg),#021827); color:#e9f6ff; min-height:100vh}
+  header{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;background:rgba(0,0,0,.45)}
+  header .brand{display:flex;gap:12px;align-items:center}
+  .logo{width:44px;height:44px;border-radius:10px;background:linear-gradient(90deg,var(--accent1),var(--accent2));display:flex;align-items:center;justify-content:center;font-weight:800;color:#042}
+  h1{font-size:18px;margin:0}
+  nav{display:flex;gap:8px;flex-wrap:wrap}
+  .tab{background:rgba(255,255,255,0.03);padding:8px 12px;border-radius:10px;cursor:pointer;border:none;color:inherit}
+  .tab.active{background:linear-gradient(90deg,var(--accent1),var(--accent2));color:#002}
+  main{max-width:1200px;margin:22px auto;padding:0 16px}
+
+  /* SEARCH + FILTER BAR */
+  .searchbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;align-items:center}
+  .searchbar input{flex:1;min-width:220px;padding:10px;border-radius:10px;border:0;background:rgba(0,0,0,.3);color:inherit}
+  .filter-btn{padding:8px 12px;border-radius:10px;border:0;cursor:pointer;background:rgba(255,255,255,0.08);color:inherit}
+  .filter-btn.active{background:linear-gradient(90deg,#43e97b,#38f9d7);color:#042}
+
+  .grid{display:grid;grid-template-columns:1fr 360px;gap:20px}
+  .panel{background:rgba(255,255,255,0.03);padding:16px;border-radius:12px}
+  .admin input,.admin select{width:100%;padding:10px;margin-top:10px;border-radius:8px;border:0;background:rgba(0,0,0,.25);color:inherit}
+  .admin .row{display:flex;gap:8px}
+  .admin .row > *{flex:1}
+  .btn{display:inline-block;padding:10px 12px;border-radius:10px;border:0;background:linear-gradient(90deg,var(--accent1),var(--accent2));color:#012;font-weight:700;cursor:pointer}
+  .btn.ghost{background:transparent;border:1px solid rgba(255,255,255,0.06);color:inherit}
+  .products{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+  .card{position:relative;background:linear-gradient(180deg,rgba(255,255,255,0.02),rgba(0,0,0,0.25));padding:12px;border-radius:12px;box-shadow:0 6px 18px rgba(0,0,0,.6);transition:transform .18s}
+  .card:hover{transform:translateY(-6px)}
+  .thumb{width:100%;height:150px;object-fit:cover;border-radius:10px}
+  .meta{margin-top:10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .title{font-weight:800;color:var(--accent1)}
+  .price{font-weight:800;color:#8affd0}
+  .uid{color:var(--muted);font-size:13px;margin-top:6px}
+  .tier{display:inline-block;margin-top:6px;padding:4px 8px;border-radius:8px;font-size:12px;font-weight:700}
+  .tier.low{background:#2ecc71;color:#021}
+  .tier.medium{background:#f1c40f;color:#021}
+  .tier.high{background:#e67e22;color:#021}
+  .tier.xhigh{background:#e74c3c;color:#fff}
+
+  .actions{display:flex;gap:8px;margin-top:10px}
+  .small{padding:8px;border-radius:8px;border:0;cursor:pointer}
+  .small.buy{background:linear-gradient(90deg,#43e97b,#38f9d7);color:#042}
+  .small.edit{background:#ffd77b}
+  .small.del{background:var(--danger);color:#fff}
+
+  /* top-right 3-dot menu (Facebook/YouTube style) */
+  .card .menu-toggle{
+    position:absolute;
+    right:10px;
+    top:10px;
+    width:36px;
+    height:36px;
+    border-radius:8px;
+    background:rgba(0,0,0,0.45);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    cursor:pointer;
+    font-weight:700;
+    user-select:none;
+    z-index:4;
+  }
+  .menu {
+    position:absolute;
+    top:48px;
+    right:10px;
+    background:rgba(0,0,0,0.95);
+    border-radius:10px;
+    padding:6px;
+    display:none;
+    z-index:5;
+    box-shadow:0 10px 30px rgba(0,0,0,0.6);
+    min-width:120px;
+  }
+  .menu button{
+    width:100%;
+    text-align:left;
+    padding:8px;
+    border-radius:8px;
+    border:0;
+    background:transparent;
+    color:inherit;
+    cursor:pointer;
+  }
+  .menu button:hover{background:rgba(255,255,255,0.03)}
+
+  /* Phone-frame video */
+  .phone-video{width:160px;height:300px;margin:10px auto;border-radius:26px;overflow:hidden;background:#000;box-shadow:0 6px 20px rgba(0,0,0,.6);position:relative}
+  .phone-video video{width:100%;height:100%;object-fit:cover;display:block}
+  .phone-video::after{content:"";position:absolute;left:50%;transform:translateX(-50%);top:8px;width:44px;height:4px;border-radius:8px;background:#555}
+
+  footer{text-align:center;color:var(--muted);padding:22px 10px;margin-top:20px}
+  @media (max-width:980px){.grid{grid-template-columns:1fr}}
+  .back-link{display:inline-block;padding:10px 15px;background-color:#3498db;color:white;text-decoration:none;border-radius:5px;font-weight:bold;box-shadow:0 3px 6px rgba(0,0,0,0.2);cursor:pointer}
+  .back-link:hover{background-color:#2980b9}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="logo">LM</div>
+    <div><h1>Legendary Market</h1><div style="font-size:12px;color:#bfe9ff">Free Fire • PUBG • CoD • Others</div></div>
+  </div>
+  <nav id="tabs"></nav>
+</header>
+
+<main>
+  <div class="grid">
+    <!-- left: product grid -->
+    <section class="panel">
+      <h2 style="margin:0 0 10px 0">Listings — <span id="gameTitle">OTHER</span></h2>
+
+      <!-- SEARCH & PRICE VISUAL FILTER -->
+      <div class="searchbar">
+        <input id="searchInput" placeholder="Search by title, UID, owner...">
+        <button class="filter-btn active" data-tier="all">All</button>
+        <button class="filter-btn" data-tier="low">Low</button>
+        <button class="filter-btn" data-tier="medium">Medium</button>
+        <button class="filter-btn" data-tier="high">High</button>
+        <button class="filter-btn" data-tier="xhigh">Extra High</button>
+      </div>
+
+      <div id="products" class="products" aria-live="polite"></div>
+    </section>
+
+    <!-- right: admin -->
+    <aside class="panel admin">
+      <h3 style="margin:0">Admin — Add / Edit</h3>
+      <div style="font-size:13px;color:#bfe9ff;margin-top:6px">Owner name identifies which products you may edit/delete</div>
+
+      <input id="owner" placeholder="Your name (owner)" />
+      <select id="gameSelect" aria-label="Game">
+        <option value="freefire">Free Fire</option>
+        <option value="pubg">PUBG</option>
+        <option value="cod">Call of Duty</option>
+        <option value="other">Other</option>
+      </select>
+
+      <input id="title" placeholder="Product title (e.g. Legendary ID)" />
+      <div class="row">
+        <input id="price" placeholder="Price (Rs.)" />
+        <input id="uid" placeholder="UID (must be unique)" />
+      </div>
+
+      <input id="img" placeholder="Image URL (recommended 800x450)" />
+      <input id="video" placeholder="Video URL (optional - appears inside phone frame)" />
+      <input id="whatsapp" placeholder="WhatsApp (only for owner)" />
+
+      <div style="display:flex;gap:8px;margin-top:10px">
+        <button class="btn" id="saveBtn">Add Product</button>
+        <button class="btn ghost" id="clearMineBtn">Clear My Products</button>
+      </div>
+
+      <div id="helper" style="margin-top:10px;color:var(--muted);font-size:13px"></div>
+    </aside>
+  </div>
+</main>
+
+<footer>
+  © 2025 Legendary Market — Local demo (saved in browser)
+  <div style="margin-top:12px">
+    <a href="index.html" class="back-link">&larr; BACK</a>
+  </div>
+</footer>
+
+<script>
+/* =========================
+   Data model & utilities
+   ========================= */
+const GAMES = [
+  { id: 'freefire', name: 'Free Fire', key: 'LM_FREEFIRE' },
+  { id: 'pubg', name: 'PUBG', key: 'LM_PUBG' },
+  { id: 'cod', name: 'Call of Duty', key: 'LM_COD' },
+  { id: 'other', name: 'Other', key: 'LM_OTHER' }
+];
+
+let activeGame = GAMES[0];
+let activeTier = 'all';
+let editingId = null;
+
+const tabsEl = document.getElementById('tabs');
+const productsEl = document.getElementById('products');
+const gameTitleEl = document.getElementById('gameTitle');
+const ownerEl = document.getElementById('owner');
+const gameSelect = document.getElementById('gameSelect');
+const titleEl = document.getElementById('title');
+const priceEl = document.getElementById('price');
+const uidEl = document.getElementById('uid');
+const imgEl = document.getElementById('img');
+const videoEl = document.getElementById('video');
+const waEl = document.getElementById('whatsapp');
+const saveBtn = document.getElementById('saveBtn');
+const clearMineBtn = document.getElementById('clearMineBtn');
+const helper = document.getElementById('helper');
+const searchInput = document.getElementById('searchInput');
+
+
+// Build tabs
+GAMES.forEach(g => {
+  const b = document.createElement('button');
+  b.textContent = g.name;
+  b.className = 'tab' + (g.id === activeGame.id ? ' active' : '');
+  b.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    b.classList.add('active');
+    setActiveGame(g);
+    gameSelect.value = g.id;
+  });
+  tabsEl.appendChild(b);
+});
+
+// Tier buttons
+const tierButtons = document.querySelectorAll('.filter-btn');
+tierButtons.forEach(btn => {
+  btn.addEventListener('click', () => {
+    tierButtons.forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    activeTier = btn.dataset.tier;
+    renderProducts();
+  });
+});
+
+function loadProductsForGame(game) {
+  return JSON.parse(localStorage.getItem(game.key) || '[]');
+}
+function saveProductsForGame(game, list) {
+  localStorage.setItem(game.key, JSON.stringify(list));
+}
+
+function getTier(price) {
+  const p = Number(price) || 0;
+  if (p < 1000) return 'low';
+  if (p < 5000) return 'medium';
+  if (p < 15000) return 'high';
+  return 'xhigh';
+}
+
+function setActiveGame(game) {
+  activeGame = game;
+  gameTitleEl.textContent = game.name;
+  renderProducts();
+}
+
+function tNode(text){ return document.createTextNode(text); }
+
+function placeholderImg(){ return 'https://picsum.photos/800/450?random=' + Math.floor(Math.random()*10000); }
+
+/* build a product card with 3-dot menu at top-right */
+function buildCard(product) {
+  const card = document.createElement('article');
+  card.className = 'card';
+  card.dataset.id = product.id;
+
+  // menu toggle
+  const menuToggle = document.createElement('div');
+  menuToggle.className = 'menu-toggle';
+  menuToggle.innerText = '⋮';
+  menuToggle.title = 'Options';
+  menuToggle.addEventListener('click', (e) => {
+    e.stopPropagation();
+    toggleMenu(product.id);
+  });
+  card.appendChild(menuToggle);
+
+  // menu
+  const menu = document.createElement('div');
+  menu.className = 'menu';
+  menu.id = 'menu-' + product.id;
+
+  const editBtn = document.createElement('button');
+  editBtn.innerText = '✏ Edit';
+  editBtn.onclick = (ev) => { ev.stopPropagation(); startEdit(product); hideAllMenus(); };
+
+  const delBtn = document.createElement('button');
+  delBtn.innerText = '🗑 Delete';
+  delBtn.onclick = (ev) => { ev.stopPropagation(); deleteProduct(product.id); hideAllMenus(); };
+
+  menu.appendChild(editBtn);
+  menu.appendChild(delBtn);
+  card.appendChild(menu);
+
+  // image
+  const img = document.createElement('img');
+  img.className = 'thumb';
+  img.src = product.img || placeholderImg();
+  img.alt = product.title || 'product';
+  card.appendChild(img);
+
+  // title + meta
+  const meta = document.createElement('div');
+  meta.className = 'meta';
+
+  const left = document.createElement('div');
+  const title = document.createElement('div');
+  title.className = 'title';
+  title.appendChild(tNode(product.title || 'Untitled'));
+  left.appendChild(title);
+
+  const ownerLine = document.createElement('div');
+  ownerLine.className = 'uid';
+  ownerLine.appendChild(tNode('Owner: ' + (product.owner || 'Unknown')));
+  left.appendChild(ownerLine);
+
+  const tier = document.createElement('div');
+  const tierName = getTier(product.price);
+  tier.className = 'tier ' + tierName;
+  tier.appendChild(tNode(tierName.toUpperCase()));
+  left.appendChild(tier);
+
+  const right = document.createElement('div');
+  right.className = 'price';
+  right.appendChild(tNode('Rs. ' + (product.price || '0')));
+
+  meta.appendChild(left);
+  meta.appendChild(right);
+  card.appendChild(meta);
+
+  const uidLine = document.createElement('div');
+  uidLine.className = 'uid';
+  uidLine.appendChild(tNode('UID: ' + (product.uid || '-')));
+  card.appendChild(uidLine);
+
+  // phone video if present
+  if (product.video) {
+    const phone = document.createElement('div');
+    phone.className = 'phone-video';
+    const vid = document.createElement('video');
+    vid.src = product.video;
+    vid.controls = true;
+    vid.muted = true;
+    vid.setAttribute('playsinline', '');
+    phone.appendChild(vid);
+    card.appendChild(phone);
+  }
+
+  // actions (Buy always visible)
+  const actions = document.createElement('div');
+  actions.className = 'actions';
+
+  const buy = document.createElement('button');
+  buy.className = 'small buy';
+  buy.appendChild(tNode('Buy now'));
+  buy.addEventListener('click', () => {
+    const wa = product.whatsapp || '';
+    // open WhatsApp chat if whatsapp number given, otherwise fallback to an alert
+    if (wa) {
+      const msg = encodeURIComponent(`Interested in ${product.title}\nPrice: Rs. ${product.price}\nUID: ${product.uid}\nGame: ${activeGame.name}`);
+      window.open('https://wa.me/' + wa + '?text=' + msg, '_blank');
+    } else {
+      alert('No WhatsApp number provided for this item.\nContact owner: ' + (product.owner || 'unknown'));
+    }
+  });
+  actions.appendChild(buy);
+
+  // append actions
+  card.appendChild(actions);
+
+  return card;
+}
+
+/* render all products matching search + filter */
+function renderProducts() {
+  const q = (searchInput.value || '').toLowerCase();
+  const list = loadProductsForGame(activeGame).filter(p => {
+    const hay = ((p.title||'') + (p.uid||'') + (p.owner||'')).toLowerCase();
+    const matchText = hay.includes(q);
+    const matchTier = activeTier === 'all' || getTier(p.price) === activeTier;
+    return matchText && matchTier;
+  });
+
+  productsEl.innerHTML = '';
+  if (!list.length) {
+    productsEl.innerHTML = '<div style="color:#9fbdd8">No matching products.</div>';
+    return;
+  }
+  list.forEach(p => productsEl.appendChild(buildCard(p)));
+}
+
+/* helpers & form logic */
+function gatherProductFromForm() {
+  const owner = ownerEl.value.trim();
+  const title = titleEl.value.trim();
+  const price = priceEl.value.trim();
+  const uid = uidEl.value.trim();
+  const img = imgEl.value.trim();
+  const video = videoEl.value.trim();
+  const wa = waEl.value.trim() || '';
+
+  if (!owner || !title || !price || !uid) {
+    helper.textContent = 'Fill Owner, Title, Price, UID.';
+    return null;
+  }
+  helper.textContent = '';
+  return { owner, title, price, uid, img, video, whatsapp: wa };
+}
+
+function addOrUpdateProduct() {
+  const data = gatherProductFromForm();
+  if (!data) return;
+
+  let list = loadProductsForGame(activeGame);
+
+  if (editingId) {
+    const idx = list.findIndex(x => x.id === editingId);
+    if (idx === -1) { editingId = null; saveBtn.textContent = 'Add Product'; return; }
+    // prevent duplicate UID across same game (except current)
+    if (list.some((p,i)=> p.uid === data.uid && i !== idx)) return alert('Duplicate UID');
+    data.id = editingId;
+    // keep original owner (optional) - here allow owner to remain
+    list[idx] = Object.assign({}, list[idx], data);
+    editingId = null;
+    saveBtn.textContent = 'Add Product';
+  } else {
+    if (list.some(p => p.uid === data.uid)) return alert('Duplicate UID');
+    data.id = Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+    list.unshift(data);
+  }
+
+  saveProductsForGame(activeGame, list);
+  clearFormFields();
+  renderProducts();
+}
+
+function startEdit(product) {
+  editingId = product.id;
+  titleEl.value = product.title || '';
+  priceEl.value = product.price || '';
+  uidEl.value = product.uid || '';
+  imgEl.value = product.img || '';
+  videoEl.value = product.video || '';
+  waEl.value = product.whatsapp || '';
+  ownerEl.value = product.owner || ownerEl.value;
+  // set game select to current activeGame
+  gameSelect.value = activeGame.id;
+  saveBtn.textContent = 'Update Product';
+  // scroll admin into view (optional)
+  document.querySelector('.admin').scrollIntoView({behavior:'smooth'});
+}
+
+function deleteProduct(id) {
+  if (!confirm('Delete this product? This will remove it from the listing.')) return;
+  let list = loadProductsForGame(activeGame);
+  list = list.filter(p => p.id !== id);
+  saveProductsForGame(activeGame, list);
+  renderProducts();
+}
+
+/* clear form */
+function clearFormFields() {
+  titleEl.value = '';
+  priceEl.value = '';
+  uidEl.value = '';
+  imgEl.value = '';
+  videoEl.value = '';
+  waEl.value = '';
+  editingId = null;
+  saveBtn.textContent = 'Add Product';
+}
+
+/* clear all products owned by current owner in active game */
+function clearMyProducts() {
+  const me = ownerEl.value.trim();
+  if (!me) return alert('Set owner first');
+  let list = loadProductsForGame(activeGame).filter(p => p.owner !== me);
+  saveProductsForGame(activeGame, list);
+  renderProducts();
+}
+
+/* toggle menu by product id */
+function toggleMenu(id) {
+  hideAllMenus();
+  const menu = document.getElementById('menu-' + id);
+  if (!menu) return;
+  menu.style.display = 'block';
+}
+
+/* hide every menu */
+function hideAllMenus() {
+  document.querySelectorAll('.menu').forEach(m => m.style.display = 'none');
+}
+
+/* load & save wrappers */
+function loadProductsForGame(game) {
+  return JSON.parse(localStorage.getItem(game.key) || '[]');
+}
+function saveProductsForGame(game, list) {
+  localStorage.setItem(game.key, JSON.stringify(list));
+}
+
+/* seed sample data for empty games (only first run) */
+function seedIfEmpty() {
+  GAMES.forEach(g => {
+    const existing = loadProductsForGame(g);
+    if (existing.length === 0) {
+      const sample = [
+        { id:'s1-'+g.id, owner: 'Mr. Ishwor', title: g.name + ' Legendary ID', price: '999', uid: 'UID'+Math.floor(Math.random()*9000+1000), img: placeholderImg(), video: '', whatsapp: '' },
+        { id:'s2-'+g.id, owner: 'SellerX', title: g.name + ' Rare', price: '4500', uid: 'UID'+Math.floor(Math.random()*9000+1000), img: placeholderImg(), video: '', whatsapp: '' }
+      ];
+      saveProductsForGame(g, sample);
+    }
+  });
+}
+
+/* event wiring */
+saveBtn.addEventListener('click', addOrUpdateProduct);
+clearMineBtn.addEventListener('click', clearMyProducts);
+searchInput.addEventListener('input', renderProducts);
+
+// game select in admin changes active game for convenience
+gameSelect.addEventListener('change', () => {
+  const val = gameSelect.value;
+  const g = GAMES.find(x => x.id === val);
+  if (g) {
+    setActiveGame(g);
+    // also mark tab visually
+    document.querySelectorAll('.tab').forEach(t => {
+      t.classList.toggle('active', t.textContent === g.name);
+    });
+  }
+});
+
+// hide menus when clicking outside
+document.addEventListener('click', (e) => {
+  hideAllMenus();
+});
+
+// keyboard Escape to cancel editing & hide menus
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    hideAllMenus();
+    clearFormFields();
+  }
+});
+
+/* initial load */
+seedIfEmpty();
+setActiveGame(activeGame);
+renderProducts();
+</script>
+
+</body>
+</html>
+ss

@@ -1,0 +1,717 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Legendary — Full Social + Marketplace App (Single File)</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#041021; --panel:#071226; --muted:#9fb0bd; --text:#e8f6ff;
+    --accent1:#00f2fe; --accent2:#4facfe; --glass:rgba(255,255,255,0.03);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Inter,system-ui,Segoe UI,Roboto,Arial;background:linear-gradient(180deg,#02121a,#041223);color:var(--text);-webkit-font-smoothing:antialiased}
+  .app{max-width:1150px;margin:18px auto;padding:18px}
+  header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .brand{display:flex;gap:12px;align-items:center}
+  .logo{width:48px;height:48px;border-radius:10px;background:linear-gradient(90deg,var(--accent1),var(--accent2));display:flex;align-items:center;justify-content:center;font-weight:800;color:#001}
+  h1{margin:0;font-size:18px}
+  .top-actions{display:flex;gap:8px}
+  .btn{padding:8px 12px;border-radius:10px;border:0;font-weight:700;cursor:pointer}
+  .btn-primary{background:linear-gradient(90deg,var(--accent1),var(--accent2));color:#001}
+  .btn-muted{background:rgba(255,255,255,0.03);color:var(--muted)}
+  main{display:grid;grid-template-columns:300px 1fr;gap:18px;margin-top:18px}
+  .panel{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));padding:14px;border-radius:12px;border:1px solid rgba(255,255,255,0.03)}
+  .profile-cover{height:110px;border-radius:10px;overflow:hidden;background:linear-gradient(90deg,var(--accent1),var(--accent2));display:flex;align-items:flex-end;padding:10px;color:#001}
+  .avatar{width:110px;height:110px;border-radius:50%;border:6px solid rgba(255,255,255,0.06);margin-top:-55px;background:#fff;overflow:hidden;display:flex;align-items:center;justify-content:center}
+  .avatar img{width:100%;height:100%;object-fit:cover;object-position:center}
+  .profile-name{font-weight:800;font-size:18px;margin-top:8px}
+  .muted{color:var(--muted);font-size:13px}
+  .small{font-size:13px}
+  .navtabs{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+  .tab{padding:8px 12px;border-radius:10px;background:rgba(255,255,255,0.02);cursor:pointer;font-weight:700}
+  .tab.active{background:linear-gradient(90deg,var(--accent1),var(--accent2));color:#001}
+  /* compose */
+  .compose{display:flex;flex-direction:column;gap:8px}
+  input[type="text"], input[type="number"], textarea, select{width:100%;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:inherit}
+  textarea{min-height:80px;resize:vertical}
+  .preview-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+  .preview{width:96px;height:96px;border-radius:8px;overflow:hidden;border:1px solid rgba(255,255,255,0.03);background:#001}
+  .preview img, .preview video{width:100%;height:100%;object-fit:cover}
+  /* feed */
+  .feed{display:flex;flex-direction:column;gap:14px}
+  .post{background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.02));padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,0.03)}
+  .post-head{display:flex;align-items:center;gap:12px}
+  .post-media{margin-top:10px;border-radius:10px;overflow:hidden;background:#061324;border:1px solid rgba(255,255,255,0.02)}
+  .post-media img, .post-media video{width:100%;height:320px;object-fit:cover;display:block}
+  .post-actions{display:flex;gap:8px;margin-top:8px}
+  .card-menu{position:relative}
+  .menu-toggle{position:absolute;right:10px;top:10px;width:36px;height:36px;border-radius:8px;background:rgba(255,255,255,0.02);display:flex;align-items:center;justify-content:center;cursor:pointer}
+  .menu{position:absolute;right:8px;top:46px;background:#071226;border-radius:10px;padding:6px;display:none;min-width:140px;box-shadow:0 10px 30px rgba(0,0,0,0.6)}
+  .menu button{display:block;width:100%;padding:8px;border-radius:8px;background:transparent;border:0;color:inherit;text-align:left;cursor:pointer}
+  .menu button:hover{background:rgba(255,255,255,0.02)}
+  /* gallery grid */
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+  .card{background:rgba(255,255,255,0.01);padding:10px;border-radius:10px;position:relative}
+  .card img{width:100%;height:160px;object-fit:cover;border-radius:8px}
+  /* modal */
+  .modal{position:fixed;left:0;top:0;right:0;bottom:0;background:rgba(0,0,0,0.6);display:none;align-items:center;justify-content:center;padding:18px;z-index:60}
+  .modal.open{display:flex}
+  .modal-card{width:900px;max-width:100%;background:#071226;border-radius:12px;padding:16px;border:1px solid rgba(255,255,255,0.03)}
+  .phone-video{width:180px;height:360px;border-radius:26px;overflow:hidden;background:#000;display:flex;align-items:center;justify-content:center}
+  .phone-video video{width:100%;height:100%;object-fit:cover}
+  footer{margin-top:18px;text-align:center;color:var(--muted);font-size:13px}
+  @media (max-width:980px){main{grid-template-columns:1fr} .post-media img,.post-media video{height:220px}}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header>
+    <div class="brand">
+      <div class="logo">LM</div>
+      <div>
+        <h1>Legendary — Social & Marketplace</h1>
+        <div class="muted small">Local demo — All data stored in your browser</div>
+      </div>
+    </div>
+
+    <div class="top-actions">
+      <button id="exportAllBtn" class="btn btn-muted">Export Data</button>
+      <button id="importBtn" class="btn btn-muted">Import Data</button>
+      <button id="newUserBtn" class="btn btn-primary">New Profile</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- LEFT: profile & create -->
+    <aside>
+      <div class="panel" id="profilePanel">
+        <div id="profileCover" class="profile-cover">LEGENDARY</div>
+        <div style="display:flex;gap:12px;align-items:flex-start">
+          <label class="avatar" id="avatarLabel"><img id="avatarImg" src="" alt="avatar"></label>
+          <div style="flex:1">
+            <div class="profile-name" id="profileName">Your Name</div>
+            <div class="muted" id="profileTag">Legendary Creator • Developer</div>
+            <div style="margin-top:8px">
+              <button id="editProfileBtn" class="btn btn-muted">Edit Profile</button>
+              <button id="followBtn" class="btn btn-primary">Follow</button>
+            </div>
+          </div>
+        </div>
+        <div style="margin-top:12px" class="muted small">Contact</div>
+        <div id="profilePhone" class="muted">—</div>
+        <div id="profileEmail" class="muted">—</div>
+        <div style="height:12px"></div>
+
+        <div class="navtabs">
+          <div class="tab active" data-tab="feed">Feed</div>
+          <div class="tab" data-tab="reels">Reels</div>
+          <div class="tab" data-tab="gallery">Gallery</div>
+          <div class="tab" data-tab="market">Market</div>
+          <div class="tab" data-tab="about">About</div>
+        </div>
+
+        <hr style="border:none;border-top:1px solid rgba(255,255,255,0.02);margin:10px 0">
+
+        <div style="font-weight:700;margin-bottom:8px">Create post / product</div>
+        <div class="compose">
+          <input id="postTitle" type="text" placeholder="Title or short text">
+          <textarea id="postDesc" placeholder="Description (use for product details / UID / delivery)"></textarea>
+          <div style="display:flex;gap:8px">
+            <input id="postImageFiles" type="file" accept="image/*" multiple>
+            <input id="postVideoFile" type="file" accept="video/*">
+          </div>
+          <div id="composePreview" class="preview-row"></div>
+          <div style="display:flex;gap:8px;justify-content:space-between;align-items:center">
+            <div class="muted small">Images (multiple) • Video (single)</div>
+            <div>
+              <button id="postBtn" class="btn btn-primary">Post</button>
+              <button id="clearCompose" class="btn btn-muted">Clear</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div style="height:12px"></div>
+
+      <div class="panel">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <strong>Profiles</strong>
+          <button id="manageProfilesBtn" class="btn btn-muted">Manage</button>
+        </div>
+        <div id="profilesList" style="margin-top:10px;display:flex;flex-direction:column;gap:8px"></div>
+      </div>
+    </aside>
+
+    <!-- RIGHT: main panels -->
+    <section>
+      <div id="panelFeed" class="panel" style="margin-bottom:12px">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div>
+            <strong>Feed</strong>
+            <div class="muted small">Public posts & marketplace items</div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center">
+            <input id="searchInput" type="text" placeholder="Search title, uid, owner..." style="padding:8px;border-radius:8px;border:0;background:rgba(255,255,255,0.03)">
+            <select id="filterType" style="padding:8px;border-radius:8px;border:0;background:rgba(255,255,255,0.02)">
+              <option value="all">All</option>
+              <option value="product">Products</option>
+              <option value="post">Posts</option>
+              <option value="reel">Reels</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="feed" class="feed" style="margin-top:12px"></div>
+      </div>
+
+      <div id="panelReels" class="panel" style="display:none;margin-bottom:12px">
+        <strong>Reels</strong>
+        <div id="reelsList" style="margin-top:12px;display:flex;flex-direction:column;gap:12px"></div>
+      </div>
+
+      <div id="panelGallery" class="panel" style="display:none;margin-bottom:12px">
+        <strong>Gallery</strong>
+        <div id="galleryGrid" class="grid" style="margin-top:12px"></div>
+      </div>
+
+      <div id="panelMarket" class="panel" style="display:none;margin-bottom:12px">
+        <strong>Marketplace</strong>
+        <div id="marketGrid" class="grid" style="margin-top:12px"></div>
+      </div>
+
+      <div id="panelAbout" class="panel" style="display:none;margin-bottom:12px">
+        <strong>About</strong>
+        <div id="aboutText" class="muted small" style="margin-top:8px">Legendary — local demo app. Edit profile to add your bio, links, etc.</div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="muted small">All data stored locally on this browser. Export/Import to move between devices.</div>
+  </footer>
+</div>
+
+<!-- Modal for detail -->
+<div id="modal" class="modal" aria-hidden="true">
+  <div class="modal-card">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start">
+      <div>
+        <h3 id="modalTitle" style="margin:0">Title</h3>
+        <div class="muted small" id="modalMeta">by —</div>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button id="modalEdit" class="btn btn-muted">Edit</button>
+        <button id="modalDelete" class="btn btn-muted">Delete</button>
+        <button id="modalClose" class="btn btn-primary">Close</button>
+      </div>
+    </div>
+    <hr style="border:none;border-top:1px solid rgba(255,255,255,0.02);margin:8px 0">
+    <div id="modalMedia" style="display:flex;gap:8px"></div>
+    <div id="modalDesc" style="margin-top:8px" class="muted small"></div>
+    <div style="margin-top:12px;display:flex;gap:8px;align-items:center">
+      <button id="modalLike" class="btn btn-primary">Like</button>
+      <button id="modalCommentBtn" class="btn btn-muted">Comment</button>
+      <div id="modalLikeCount" class="muted small">0 likes</div>
+    </div>
+    <div id="modalComments" style="margin-top:8px"></div>
+  </div>
+</div>
+
+<script>
+/* =========================
+   Storage keys & default
+   ========================= */
+const KEY_USERS = 'legendary_users_v1';
+const KEY_POSTS = 'legendary_posts_v1';
+const KEY_REELS = 'legendary_reels_v1';
+
+/* helpers to read/write JSON safely */
+function read(key, fallback){ try{ return JSON.parse(localStorage.getItem(key) || JSON.stringify(fallback)); }catch(e){ return fallback; } }
+function write(key, val){ localStorage.setItem(key, JSON.stringify(val)); }
+
+/* initial data */
+let users = read(KEY_USERS, []);
+let posts = read(KEY_POSTS, []); // posts include both marketplace items (type:'product') and normal posts (type:'post')
+let reels = read(KEY_REELS, []);
+let activeUserId = null;
+
+/* DOM refs */
+const avatarImg = document.getElementById('avatarImg');
+const profileName = document.getElementById('profileName');
+const profileTag = document.getElementById('profileTag');
+const profilePhone = document.getElementById('profilePhone');
+const profileEmail = document.getElementById('profileEmail');
+const profilesList = document.getElementById('profilesList');
+
+const feedEl = document.getElementById('feed');
+const reelsList = document.getElementById('reelsList');
+const galleryGrid = document.getElementById('galleryGrid');
+const marketGrid = document.getElementById('marketGrid');
+
+const postImageFiles = document.getElementById('postImageFiles');
+const postVideoFile = document.getElementById('postVideoFile');
+const composePreview = document.getElementById('composePreview');
+
+const modal = document.getElementById('modal');
+let modalCurrentId = null;
+let modalCurrentType = null;
+
+/* ---------- Utility ---------- */
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+function toBase64(file){ return new Promise((res, rej)=>{ const r = new FileReader(); r.onload = ()=>res(r.result); r.onerror = ()=>rej(); r.readAsDataURL(file); }); }
+function escapeHtml(s){ if(!s) return ''; return String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+/* ---------- Profile management ---------- */
+function createUser(data){
+  data.id = data.id || uid();
+  users.unshift(data);
+  write(KEY_USERS, users);
+  renderProfilesList();
+  setActiveUser(data.id);
+}
+
+function setActiveUser(id){
+  activeUserId = id;
+  const u = users.find(x=>x.id===id);
+  if(!u){
+    // no user: clear UI
+    avatarImg.src = '';
+    profileName.innerText = 'No profile selected';
+    profileTag.innerText = '';
+    profilePhone.innerText = '—';
+    profileEmail.innerText = '—';
+    return;
+  }
+  avatarImg.src = u.avatar || u.avatarUrl || '';
+  profileName.innerText = u.name || 'Unnamed';
+  profileTag.innerText = u.tag || '';
+  profilePhone.innerText = u.phone || '—';
+  profileEmail.innerText = u.email || '—';
+  renderAll();
+}
+
+/* render profiles list on left (switch / delete) */
+function renderProfilesList(){
+  profilesList.innerHTML = '';
+  if(users.length === 0){
+    profilesList.innerHTML = '<div class="muted small">No profiles. Click New Profile to add one.</div>';
+    return;
+  }
+  users.forEach(u=>{
+    const el = document.createElement('div');
+    el.style.display='flex'; el.style.alignItems='center'; el.style.gap='8px';
+    el.innerHTML = `<img src="${u.avatar || ''}" style="width:44px;height:44px;border-radius:8px;object-fit:cover"><div style="flex:1"><div style="font-weight:700">${escapeHtml(u.name)}</div><div class="muted small">@${escapeHtml(u.username || u.name)}</div></div><div style="display:flex;gap:6px"><button class="btn btn-muted" data-action="switch" data-id="${u.id}">Open</button><button class="btn" data-action="delete" data-id="${u.id}">Remove</button></div>`;
+    profilesList.appendChild(el);
+  });
+}
+
+/* delete user */
+function deleteUser(id){
+  if(!confirm('Delete profile and all their posts?')) return;
+  users = users.filter(u=>u.id!==id);
+  posts = posts.filter(p=>p.authorId!==id);
+  reels = reels.filter(r=>r.authorId!==id);
+  write(KEY_USERS, users); write(KEY_POSTS, posts); write(KEY_REELS, reels);
+  if(activeUserId === id) activeUserId = null;
+  renderProfilesList(); renderAll();
+}
+
+/* ---------- Compose handling ---------- */
+let stagedImages = []; let stagedVideo = null;
+
+postImageFiles.addEventListener('change', async (e)=>{
+  const files = [...e.target.files].slice(0,6);
+  stagedImages = [];
+  composePreview.innerHTML = '';
+  for(const f of files){
+    const b = await toBase64(f);
+    stagedImages.push(b);
+    const d = document.createElement('div'); d.className='preview'; d.innerHTML = `<img src="${b}">`;
+    composePreview.appendChild(d);
+  }
+});
+
+postVideoFile.addEventListener('change', async (e)=>{
+  const f = e.target.files[0];
+  if(!f) return;
+  stagedVideo = await toBase64(f);
+  // if there is a video preview, show it (replace previews)
+  composePreview.innerHTML = '';
+  const d = document.createElement('div'); d.className = 'preview'; d.innerHTML = `<video src="${stagedVideo}" controls></video>`;
+  composePreview.appendChild(d);
+});
+
+/* Post button */
+document.getElementById('postBtn').addEventListener('click', async ()=>{
+  const title = document.getElementById('postTitle').value.trim();
+  const desc = document.getElementById('postDesc').value.trim();
+  if(!activeUserId){ alert('Select or create a profile first'); return; }
+  if(!title && !desc && stagedImages.length===0 && !stagedVideo){ alert('Add text or media to post'); return; }
+  const p = {
+    id: uid(), authorId: activeUserId, authorName: (users.find(u=>u.id===activeUserId)||{}).name || 'Unknown',
+    type: 'post', title, desc, images: stagedImages.slice(), video: stagedVideo || '', likes:0, comments:[], created: new Date().toISOString()
+  };
+  posts.unshift(p);
+  write(KEY_POSTS, posts);
+  // clear
+  document.getElementById('postTitle').value=''; document.getElementById('postDesc').value=''; document.getElementById('postImageFiles').value=''; document.getElementById('postVideoFile').value='';
+  stagedImages = []; stagedVideo = null; composePreview.innerHTML='';
+  renderAll();
+});
+
+/* ---------- Render functions ---------- */
+function renderAll(){
+  renderProfilesList();
+  renderFeed();
+  renderReels();
+  renderGallery();
+  renderMarket();
+}
+
+/* Feed rendering (posts + products + reels mixed) */
+function renderFeed(){
+  const q = (document.getElementById('searchInput').value || '').toLowerCase();
+  const filter = document.getElementById('filterType').value;
+  feedEl.innerHTML = '';
+  const list = posts.concat([]); // posts array
+  const filtered = list.filter(p=>{
+    if(filter !== 'all' && p.type !== filter) return false;
+    const hay = (p.title||'') + (p.desc||'') + (p.uid||'') + (p.authorName||'') + (p.owner||'');
+    return hay.toLowerCase().includes(q);
+  });
+  if(filtered.length===0){ feedEl.innerHTML = '<div class="muted small">No posts yet.</div>'; return; }
+  for(const p of filtered){
+    const el = document.createElement('div'); el.className='post';
+    // header
+    const author = users.find(u=>u.id===p.authorId) || {name:p.authorName, avatar:''};
+    el.innerHTML = `
+      <div style="position:relative">
+        <div style="display:flex;align-items:center;gap:12px">
+          <div style="width:48px;height:48px;border-radius:50%;overflow:hidden;border:2px solid rgba(255,255,255,0.06)"><img src="${author.avatar||''}" style="width:100%;height:100%;object-fit:cover"></div>
+          <div style="flex:1">
+            <div style="font-weight:700">${escapeHtml(author.name||p.authorName||'—')}</div>
+            <div class="muted small">${new Date(p.created).toLocaleString()}</div>
+          </div>
+          <div class="card-menu"><div class="menu-toggle">⋮</div><div class="menu" id="menu-${p.id}"><button data-action="edit" data-id="${p.id}">✏ Edit</button><button data-action="del" data-id="${p.id}">🗑 Delete</button><button data-action="share" data-id="${p.id}">🔗 Share</button></div></div>
+        </div>
+      </div>
+      <div style="margin-top:8px"><strong>${escapeHtml(p.title||'')}</strong></div>
+      <div class="muted small" style="margin-top:6px">${escapeHtml(p.desc||'')}</div>
+    `;
+    // media
+    const media = document.createElement('div'); media.className='post-media';
+    if(p.images && p.images.length){
+      const first = document.createElement('img'); first.src = p.images[0]; first.alt='';
+      first.style.width='100%'; first.style.height='320px'; first.style.objectFit='cover';
+      media.appendChild(first);
+      if(p.images.length>1){
+        const row = document.createElement('div'); row.style.display='flex';row.style.gap='6px';row.style.marginTop='8px';
+        p.images.slice(1,4).forEach(s=>{
+          const d = document.createElement('div'); d.style.flex='1'; d.style.height='84px'; d.style.overflow='hidden'; d.innerHTML = `<img src="${s}" style="width:100%;height:100%;object-fit:cover;border-radius:6px">`; row.appendChild(d);
+        });
+        media.appendChild(row);
+      }
+    } else if(p.video){
+      const v = document.createElement('video'); v.src = p.video; v.controls = true; v.muted = true; v.style.width='100%'; v.style.height='320px'; v.style.objectFit='cover';
+      media.appendChild(v);
+    }
+    el.appendChild(media);
+
+    // footer actions
+    const actions = document.createElement('div'); actions.className='post-actions';
+    actions.innerHTML = `<button class="btn" data-act="like" data-id="${p.id}">👍 ${p.likes||0}</button><button class="btn btn-muted" data-act="comment" data-id="${p.id}">💬 ${p.comments?.length||0}</button><button class="btn btn-muted" data-act="view" data-id="${p.id}">View</button>`;
+    el.appendChild(actions);
+
+    // attach
+    feedEl.appendChild(el);
+  }
+}
+
+/* Reels */
+function renderReels(){
+  reelsList.innerHTML = '';
+  if(reels.length===0){ reelsList.innerHTML = '<div class="muted small">No reels yet</div>'; return; }
+  for(const r of reels){
+    const d = document.createElement('div'); d.className='post';
+    d.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><div><strong>${escapeHtml(r.title||'Reel')}</strong><div class="muted small">${new Date(r.created).toLocaleString()}</div></div><div><button class="btn btn-muted" data-act="r_share" data-id="${r.id}">Share</button></div></div>`;
+    const reelBox = document.createElement('div'); reelBox.className='post-media'; const v = document.createElement('video'); v.src = r.video; v.controls = true; v.muted=true; v.style.width='100%'; v.style.height='320px'; v.style.objectFit='cover'; reelBox.appendChild(v);
+    d.appendChild(reelBox);
+    reelsList.appendChild(d);
+  }
+}
+
+/* Gallery: collect all images from posts */
+function renderGallery(){
+  galleryGrid.innerHTML = '';
+  const images = []; posts.forEach(p=> { if(p.images && p.images.length) images.push(...p.images); });
+  if(images.length===0){ galleryGrid.innerHTML = '<div class="muted small">No photos yet</div>'; return; }
+  images.forEach(src=>{
+    const card = document.createElement('div'); card.className='card'; card.innerHTML = `<img src="${src}">`;
+    galleryGrid.appendChild(card);
+  });
+}
+
+/* Market: show posts with type product (if you added product creation later) */
+function renderMarket(){
+  marketGrid.innerHTML = '';
+  const products = posts.filter(p=>p.type === 'product');
+  if(products.length===0){ marketGrid.innerHTML = '<div class="muted small">No products</div>'; return; }
+  products.forEach(pr=>{
+    const c = document.createElement('div'); c.className='card';
+    c.innerHTML = `<img src="${pr.images && pr.images[0] ? pr.images[0] : pr.video ? '' : ''}"><div style="margin-top:8px;font-weight:700">${escapeHtml(pr.title||'')}</div><div class="muted small">Owner: ${escapeHtml((users.find(u=>u.id===pr.authorId)||{}).name||'—')}</div><div style="margin-top:8px;display:flex;gap:8px"><button class="btn btn-primary" data-act="buy" data-id="${pr.id}">Buy</button><button class="btn btn-muted" data-act="view" data-id="${pr.id}">View</button></div>`;
+    marketGrid.appendChild(c);
+  });
+}
+
+/* ---------- Feed interactions (delegation) ---------- */
+feedEl.addEventListener('click', (e)=>{
+  const btn = e.target.closest('button'); if(!btn) return;
+  const act = btn.dataset.act; const id = btn.dataset.id;
+  if(act === 'like'){ toggleLike(id); }
+  if(act === 'comment'){ addCommentPrompt(id); }
+  if(act === 'view'){ openModal(id); }
+});
+
+/* menu toggle */
+document.addEventListener('click', (e)=>{
+  // show/hide menu toggles
+  const mt = e.target.closest('.menu-toggle');
+  if(mt){
+    const menu = mt.parentElement.querySelector('.menu');
+    document.querySelectorAll('.menu').forEach(m=>{ if(m!==menu) m.style.display='none'; });
+    menu.style.display = menu.style.display === 'block' ? 'none' : 'block';
+    return;
+  }
+  // menu button clicks
+  const mb = e.target.closest('.menu button');
+  if(mb){
+    const action = mb.dataset.action;
+    const id = mb.dataset.id;
+    const pid = mb.getAttribute('data-id') || mb.dataset.id;
+    if(action === 'edit') editPost(id);
+    if(action === 'del') deletePost(id);
+    if(action === 'share') sharePost(id);
+    document.querySelectorAll('.menu').forEach(m=>m.style.display='none');
+    return;
+  }
+  // close menus on outside click
+  if(!e.target.closest('.menu')) document.querySelectorAll('.menu').forEach(m=>m.style.display='none');
+});
+
+/* ---------- Post operations ---------- */
+function toggleLike(id){
+  const p = posts.find(x=>x.id===id); if(!p) return;
+  p.likes = (p.likes||0) + 1; write(KEY_POSTS, posts); renderFeed();
+}
+function addCommentPrompt(id){
+  const text = prompt('Add comment:'); if(!text) return;
+  const p = posts.find(x=>x.id===id); if(!p) return;
+  p.comments = p.comments || []; p.comments.push({author: (users.find(u=>u.id===activeUserId)||{}).name || 'You', text}); write(KEY_POSTS, posts); renderFeed();
+}
+function openModal(id){
+  const p = posts.find(x=>x.id===id) || reels.find(r=>r.id===id);
+  if(!p) return;
+  modalCurrentId = id; modalCurrentType = p.video ? 'video' : 'post';
+  document.getElementById('modalTitle').innerText = p.title || '(no title)';
+  document.getElementById('modalMeta').innerText = `by ${(users.find(u=>u.id===p.authorId)||{}).name || p.authorName || '—'}`;
+  const mm = document.getElementById('modalMedia'); mm.innerHTML=''; if(p.images && p.images.length){ p.images.forEach(s=> mm.innerHTML += `<div style="flex:1;margin-right:8px"><img src="${s}" style="width:100%;height:220px;object-fit:cover;border-radius:8px"></div>`); } else if(p.video){ mm.innerHTML = `<video src="${p.video}" controls style="width:100%;height:420px;object-fit:cover"></video>`; }
+  document.getElementById('modalDesc').innerText = p.desc || '';
+  document.getElementById('modalLikeCount').innerText = (p.likes||0) + ' likes';
+  // comments:
+  const cbox = document.getElementById('modalComments'); cbox.innerHTML = ''; (p.comments||[]).forEach(c=>{ const d = document.createElement('div'); d.className='muted small'; d.style.marginTop='6px'; d.innerText = `${c.author}: ${c.text}`; cbox.appendChild(d); });
+  modal.classList.add('open'); modal.setAttribute('aria-hidden','false');
+}
+
+/* modal actions */
+document.getElementById('modalClose').addEventListener('click', ()=>{ modal.classList.remove('open'); modal.setAttribute('aria-hidden','true'); });
+document.getElementById('modalDelete').addEventListener('click', ()=>{ if(!modalCurrentId) return; deletePost(modalCurrentId); modal.classList.remove('open'); });
+document.getElementById('modalEdit').addEventListener('click', ()=>{ if(!modalCurrentId) return; editPost(modalCurrentId); modal.classList.remove('open'); });
+document.getElementById('modalLike').addEventListener('click', ()=>{ if(!modalCurrentId) return; toggleLike(modalCurrentId); document.getElementById('modalLikeCount').innerText = (posts.find(p=>p.id===modalCurrentId)?.likes||0) + ' likes'; });
+
+/* delete post */
+function deletePost(id){
+  if(!confirm('Delete this post?')) return;
+  posts = posts.filter(p=>p.id !== id);
+  write(KEY_POSTS, posts); renderAll();
+}
+
+/* edit post (simple: prefill compose and remove old post) */
+function editPost(id){
+  const p = posts.find(x=>x.id===id);
+  if(!p) return;
+  // prefill compose
+  document.getElementById('postTitle').value = p.title || '';
+  document.getElementById('postDesc').value = p.desc || '';
+  stagedImages = (p.images || []).slice(); stagedVideo = p.video || null;
+  composePreview.innerHTML=''; if(stagedImages.length) stagedImages.forEach(s=>{ const d=document.createElement('div'); d.className='preview'; d.innerHTML = `<img src="${s}">`; composePreview.appendChild(d); }); if(stagedVideo){ const d=document.createElement('div'); d.className='preview'; d.innerHTML = `<video src="${stagedVideo}" controls></video>`; composePreview.appendChild(d); }
+  // remove original post
+  posts = posts.filter(x=>x.id !== id); write(KEY_POSTS, posts); renderAll();
+}
+
+/* share post (creates local hash link & copies) */
+function sharePost(id){
+  const url = location.origin + location.pathname + '#post=' + id;
+  navigator.clipboard?.writeText(url).then(()=> alert('Share link copied to clipboard:\n' + url), ()=> alert('Share link:\n' + url));
+}
+
+/* ---------- Reels operations (create via postVideoFile prompt) ---------- */
+/* For convenience, create a reel by uploading a video and choosing confirm dialog */
+postVideoFile.addEventListener('change', async (e)=>{
+  if(!e.target.files[0]) return;
+  const ok = confirm('Create a Reel from this video? OK = create reel, Cancel = attach to post (default attach)');
+  const file = e.target.files[0];
+  const b = await toBase64(file);
+  if(ok){
+    if(!activeUserId){ alert('Select profile first'); return; }
+    const r = { id: uid(), title: 'Reel by ' + (users.find(u=>u.id===activeUserId)||{}).name, video: b, authorId: activeUserId, created: new Date().toISOString(), likes:0 };
+    reels.unshift(r); write(KEY_REELS, reels); document.getElementById('postVideoFile').value = ''; renderAll();
+  } else {
+    // leave stagedVideo as handled earlier
+    stagedVideo = b;
+  }
+});
+
+/* ---------- Export / Import ---------- */
+document.getElementById('exportAllBtn').addEventListener('click', ()=>{
+  const data = { users, posts, reels };
+  const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'legendary_export.json'; a.click();
+});
+
+document.getElementById('importBtn').addEventListener('click', ()=>{
+  const inp = document.createElement('input'); inp.type='file'; inp.accept='application/json';
+  inp.addEventListener('change', async (e)=>{
+    const f = e.target.files[0]; if(!f) return;
+    const txt = await f.text(); try{
+      const d = JSON.parse(txt);
+      if(d.users) users = d.users;
+      if(d.posts) posts = d.posts;
+      if(d.reels) reels = d.reels;
+      write(KEY_USERS, users); write(KEY_POSTS, posts); write(KEY_REELS, reels);
+      renderAll(); alert('Import complete');
+    }catch(err){ alert('Invalid file'); }
+  });
+  inp.click();
+});
+
+/* ---------- New Profile flow ---------- */
+document.getElementById('newUserBtn').addEventListener('click', ()=>{
+  const name = prompt('Full name (e.g. Ishwor Poudel)');
+  if(!name) return;
+  const username = prompt('Username (optional)', name.replace(/\s+/g,'').toLowerCase());
+  const phone = prompt('Phone (optional)', '');
+  const email = prompt('Email (optional)', '');
+  const tag = prompt('Tagline (optional)', 'Legendary Creator • Developer');
+  const avatarUrl = ''; // will use file upload later
+  const u = { id: uid(), name, username, phone, email, tag, avatar: avatarUrl, about: '' };
+  createUser(u);
+});
+
+/* manage profiles button */
+document.getElementById('manageProfilesBtn').addEventListener('click', ()=> {
+  const listHtml = users.map(u=> `${u.name} (${u.username||''})`).join('\\n');
+  alert('Profiles:\\n' + (listHtml || 'none'));
+});
+
+/* edit profile (simple prompts) */
+document.getElementById('editProfileBtn').addEventListener('click', ()=>{
+  if(!activeUserId){ alert('Create or open a profile first'); return; }
+  const u = users.find(x=>x.id===activeUserId);
+  if(!u) return;
+  const name = prompt('Name', u.name); if(name!==null) u.name = name;
+  const tag = prompt('Tagline', u.tag); if(tag!==null) u.tag = tag;
+  const phone = prompt('Phone', u.phone); if(phone!==null) u.phone = phone;
+  const email = prompt('Email', u.email); if(email!==null) u.email = email;
+  const about = prompt('About', u.about); if(about!==null) u.about = about;
+  write(KEY_USERS, users);
+  setActiveUser(activeUserId);
+});
+
+/* avatar change by clicking avatar label */
+document.getElementById('avatarLabel').addEventListener('click', async ()=>{
+  if(!activeUserId){ alert('Create or open a profile first'); return; }
+  const f = document.createElement('input'); f.type='file'; f.accept='image/*'; f.addEventListener('change', async (e)=> {
+    const file = e.target.files[0]; if(!file) return;
+    const b = await toBase64(file);
+    const u = users.find(x=>x.id===activeUserId); if(!u) return;
+    u.avatar = b; write(KEY_USERS, users); setActiveUser(activeUserId);
+  }); f.click();
+});
+
+/* click profiles list */
+profilesList.addEventListener('click', (e)=>{
+  const b = e.target.closest('button'); if(!b) return;
+  const action = b.dataset.action; const id = b.dataset.id;
+  if(action === 'switch'){ setActiveUser(id); }
+  if(action === 'delete'){ deleteUser(id); }
+});
+
+/* tabs */
+document.querySelectorAll('.tab').forEach(t=>{
+  t.addEventListener('click', ()=>{
+    document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+    t.classList.add('active');
+    const tab = t.dataset.tab;
+    document.getElementById('panelFeed').style.display = tab==='feed' ? 'block' : 'none';
+    document.getElementById('panelReels').style.display = tab==='reels' ? 'block' : 'none';
+    document.getElementById('panelGallery').style.display = tab==='gallery' ? 'block' : 'none';
+    document.getElementById('panelMarket').style.display = tab==='market' ? 'block' : 'none';
+    document.getElementById('panelAbout').style.display = tab==='about' ? 'block' : 'none';
+  });
+});
+
+/* search & filter */
+document.getElementById('searchInput').addEventListener('input', renderFeed);
+document.getElementById('filterType').addEventListener('change', renderFeed);
+
+/* handle hash open (share links) */
+function openFromHash(){
+  const h = location.hash;
+  if(!h) return;
+  const m = h.match(/post=([^&]+)/);
+  if(m){ openModal(m[1]); }
+}
+openFromHash();
+
+/* initial seed if empty */
+function seedIfEmpty(){
+  if(users.length===0){
+    const u = { id: uid(), name:'Ishwor Poudel', username:'ishwor', phone:'9765646345', email:'ishworpoudel64@gmail.com', tag:'Legendary Creator • Developer', avatar: '', about:'I am Ishwor — a passionate creator.' };
+    users.push(u);
+    write(KEY_USERS, users);
+  }
+  if(posts.length===0){
+    posts.push({
+      id: uid(), authorId: users[0].id, authorName: users[0].name, type:'post', title:'Welcome to Legendary', desc:'This is a demo post. Create your own!', images:[], video:'', likes:2, comments:[{author:'UserA',text:'Nice!'}], created:new Date().toISOString()
+    });
+    write(KEY_POSTS, posts);
+  }
+  if(reels.length===0) write(KEY_REELS, reels);
+}
+seedIfEmpty();
+renderAll();
+
+/* small helpers: delete via market grid and gallery interactions */
+marketGrid.addEventListener('click', (e)=>{ const btn = e.target.closest('button'); if(!btn) return; const id = btn.dataset.id; const act = btn.dataset.act; if(act==='buy'){ alert('Buy clicked — contact seller via profile'); } if(act==='view'){ openModal(id); } });
+
+/* keyboard: Esc close modal */
+document.addEventListener('keydown', (e)=>{ if(e.key === 'Escape'){ modal.classList.remove('open'); modal.setAttribute('aria-hidden','true'); } });
+
+/* click on feed to handle dynamic view/edit/delete (delegated) */
+feedEl.addEventListener('click', (e)=>{
+  const btn = e.target.closest('button'); if(!btn) return;
+  const act = btn.dataset.act; const id = btn.dataset.id;
+  if(act === 'like'){ toggleLike(id); }
+  if(act === 'comment'){ addCommentPrompt(id); }
+  if(act === 'view'){ openModal(id); }
+});
+
+/* final save on unload */
+window.addEventListener('beforeunload', ()=>{ write(KEY_USERS, users); write(KEY_POSTS, posts); write(KEY_REELS, reels); });
+
+</script>
+</body>
+</html>

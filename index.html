@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Top Up and Sell Center</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: radial-gradient(circle at top, #0f2027, #203a43, #2c5364);
+    color: white;
+}
+
+/* ================= HEADER ================= */
+header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(0, 0, 0, 0.7);
+    padding: 15px 25px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    flex-wrap: wrap;
+}
+
+h1 { font-size: 22px; margin: 0; }
+
+nav { display: flex; gap: 15px; flex-wrap: wrap; }
+
+.nav-btn {
+    padding: 10px 20px;
+    border-radius: 30px;
+    background: linear-gradient(135deg, #ff512f, #dd2476);
+    color: white;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.auth { display: flex; gap: 10px; }
+
+.auth button {
+    background: transparent;
+    border: 2px solid #00f2fe;
+    color: white;
+    padding: 8px 14px;
+    border-radius: 20px;
+    cursor: pointer;
+}
+
+/* ================= GAME BOX GRID ================= */
+.game-section {
+    max-width: 1100px;
+    margin: 40px auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 20px;
+    padding: 0 20px;
+}
+
+.game-card {
+    background: rgba(0,0,0,0.7);
+    border-radius: 18px;
+    overflow: hidden;
+    text-align: center;
+    transition: transform 0.3s ease;
+    cursor: pointer;
+}
+
+.game-card:hover {
+    transform: scale(1.05);
+}
+
+.game-card img {
+    width: 100%;
+    height: 180px;
+    object-fit: cover;
+}
+
+.game-card h3 {
+    padding: 12px;
+    margin: 0;
+    font-size: 20px;
+    background: linear-gradient(135deg, #ff512f, #dd2476);
+}
+
+/* ================= CONTENT ================= */
+.container {
+    max-width: 900px;
+    margin: 40px auto;
+    padding: 20px;
+}
+
+.box {
+    background: rgba(0,0,0,0.6);
+    padding: 20px;
+    border-radius: 18px;
+    margin-bottom: 25px;
+}
+
+input, textarea, button {
+    width: 100%;
+    margin-top: 10px;
+    padding: 12px;
+    border-radius: 10px;
+    border: none;
+}
+
+textarea { height: 90px; }
+
+button {
+    background: linear-gradient(135deg, #00f2fe, #4facfe);
+    font-weight: bold;
+    cursor: pointer;
+}
+
+/* ================= STARS ================= */
+.stars {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    font-size: 30px;
+    cursor: pointer;
+}
+
+.stars span { color: gray; }
+.stars span.active { color: gold; }
+
+/* ================= COMMENTS ================= */
+#commentSection {
+    max-height: 350px;
+    overflow-y: auto;
+    margin-top: 15px;
+}
+
+.comment {
+    background: rgba(255,255,255,0.08);
+    padding: 12px;
+    border-radius: 10px;
+    margin-top: 10px;
+}
+
+.reply-box {
+    display: flex;
+    gap: 10px;
+    margin-top: 8px;
+}
+
+.reply {
+    font-size: 14px;
+    margin-left: 15px;
+    margin-top: 6px;
+    color: #ccc;
+}
+
+/* LOGIN / SIGNUP POPUP */
+.modal {
+    display: none;
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(0,0,0,0.8);
+    justify-content: center;
+    align-items: center;
+    z-index: 2000;
+}
+.modal-content {
+    background: rgba(0,0,0,0.7);
+    padding: 25px;
+    width: 90%; max-width: 350px;
+    border-radius: 18px;
+}
+.modal input, .modal button {
+    width: 100%; padding: 12px; margin-top: 10px;
+    border-radius: 10px; border: none;
+}
+.modal button {
+    background: linear-gradient(135deg, #00f2fe, #4facfe);
+    color: black; font-weight: bold;
+    cursor: pointer;
+}
+.close-btn {
+    text-align: right; cursor: pointer; font-size: 18px;
+}
+
+/* PROFILE PAGE */
+#profilePage {
+    display: none;
+    padding: 20px;
+}
+.profile-card {
+    background: rgba(0,0,0,0.6);
+    padding: 20px;
+    border-radius: 18px;
+    margin-bottom: 20px;
+}
+.product-card {
+    background: rgba(255,255,255,0.05);
+    padding: 15px;
+    border-radius: 12px;
+    margin-top: 10px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>🔥 TOP UP AND SELL CENTER 🔥</h1>
+    <nav>
+        <a href="#" class="nav-btn" onclick="openHome()">Home</a>
+        <a href="top.html" class="nav-btn">Top Up</a>
+        <a href="#" class="nav-btn" onclick="openUpload()">Sell</a>
+        <a href="contact.html" class="nav-btn">Contact</a>
+       
+    </nav>
+    <div class="auth">
+        <button onclick="showLogin()">Login</button>
+        <button onclick="showSignup()">Sign In</button>
+        <button onclick="logout()">Log Out</button>
+    </div>
+</header>
+
+<!-- GAME SECTION -->
+<div class="game-section">
+    <a href="freefire.html" style="text-decoration:none; color:inherit;">
+        <div class="game-card">
+            <img src="freeefire.jpg">
+            <h3>FREE FIRE</h3>
+        </div>
+    </a>
+
+    <a href="pubg.html" style="text-decoration:none; color:inherit;">
+        <div class="game-card">
+            <img src="pubg.jpg">
+            <h3>PUBG</h3>
+        </div>
+    </a>
+
+    <a href="cod.html" style="text-decoration:none; color:inherit;">
+        <div class="game-card">
+            <img src="cod.jpg">
+            <h3>CALL OF DUTY</h3>
+        </div>
+    </a>
+
+    <a href="other.html" style="text-decoration:none; color:inherit;">
+        <div class="game-card">
+            <img src="https://wallpapercave.com/wp/wp10401082.jpg">
+            <h3>OTHERS</h3>
+        </div>
+    </a>
+</div>
+
+<!-- HOME CONTENT -->
+<div class="container" id="homeContent">
+    <div class="box">
+        <h2>📍 Company Address</h2>
+        <p>Bagar, Pokhara, Nepal</p>
+        <p>Phone: 98XXXXXXXX</p>
+        <p>Gmail: topupsell@gmail.com</p>
+    </div>
+
+    <div class="box">
+        <h2>👨‍💼 Manager Information</h2>
+        <p>Name: Mr. Ishwor Poudel</p>
+        <p>Experience: 7+ Years</p>
+    </div>
+
+    <div class="box">
+        <h2>📝 User Information</h2>
+        <input placeholder="Your Name">
+        <input placeholder="Your Email">
+        <textarea placeholder="Your Message"></textarea>
+    </div>
+
+    <div class="box">
+        <h2>⭐ Rate Our Service</h2>
+        <div class="stars" id="starBox">
+            <span>★</span><span>★</span><span>★</span><span>★</span><span>★
+        </div>
+        <p id="ratingResult" style="text-align:center;"></p>
+    </div>
+
+    <div class="box">
+        <h2>💬 Comments & Replies</h2>
+        <input type="text" id="commentInput" placeholder="Write a comment...">
+        <button onclick="addComment()">Post Comment</button>
+
+        <div id="commentSection"></div>
+        <button onclick="loadMore()">Load More</button>
+    </div>
+</div>
+
+<!-- PROFILE PAGE -->
+<div id="profilePage">
+    <div class="profile-card">
+        <h2 id="proName"></h2>
+        <p id="proEmail"></p>
+    </div>
+    <h3>Your Products</h3>
+    <div id="userProducts"></div>
+</div>
+
+<!-- LOGIN MODAL -->
+<div class="modal" id="loginModal">
+    <div class="modal-content">
+        <div class="close-btn" onclick="closeModals()">✖</div>
+        <h2>Login</h2>
+        <input id="loginEmail" placeholder="Email">
+        <input id="loginPass" type="password" placeholder="Password">
+        <button onclick="loginUser()">Login</button>
+    </div>
+</div>
+
+<!-- SIGNUP MODAL -->
+<div class="modal" id="signupModal">
+    <div class="modal-content">
+        <div class="close-btn" onclick="closeModals()">✖</div>
+        <h2>Sign Up</h2>
+        <input id="signupName" placeholder="Full Name">
+        <input id="signupEmail" placeholder="Email">
+        <input id="signupPass" type="password" placeholder="Password">
+        <button onclick="signupUser()">Create Account</button>
+    </div>
+</div>
+
+<!-- UPLOAD PRODUCT -->
+<div class="modal" id="uploadModal">
+    <div class="modal-content">
+        <div class="close-btn" onclick="closeModals()">✖</div>
+        <h2>Upload Product</h2>
+        <input id="pTitle" placeholder="Product Title">
+        <input id="pPrice" placeholder="Price">
+        <input id="pUID" placeholder="Game UID">
+        <button onclick="saveProduct()">Upload</button>
+    </div>
+</div>
+
+<script>
+/* STAR RATING SYSTEM */
+const stars = document.querySelectorAll(".stars span");
+const result = document.getElementById("ratingResult");
+stars.forEach((star, index) => {
+    star.addEventListener("click", () => {
+        stars.forEach(s => s.classList.remove("active"));
+        for (let i = 0; i <= index; i++) stars[i].classList.add("active");
+        result.innerText = `You rated: ${index + 1} Star(s)`;
+    });
+});
+
+/* COMMENTS SYSTEM */
+let allComments = [];
+let visibleCount = 5;
+
+function addComment() {
+    let input = document.getElementById("commentInput");
+    if (input.value.trim() === "") return;
+    allComments.unshift({ text: input.value, replies: [] });
+    input.value = "";
+    renderComments();
+}
+
+function addReply(btn, index) {
+    let inp = btn.previousElementSibling;
+    if (inp.value.trim() === "") return;
+    allComments[index].replies.push(inp.value);
+    inp.value = "";
+    renderComments();
+}
+
+function renderComments() {
+    let section = document.getElementById("commentSection");
+    section.innerHTML = "";
+    allComments.slice(0, visibleCount).forEach((comment, index) => {
+        let div = document.createElement("div");
+        div.className = "comment";
+        div.innerHTML = `
+            <strong>User:</strong> ${comment.text}
+            <div class="reply-box">
+                <input type="text" placeholder="Write a reply...">
+                <button onclick="addReply(this, ${index})">Reply</button>
+            </div>
+            ${comment.replies.map(r => `<div class="reply">➡ Admin: ${r}</div>`).join("")}
+        `;
+        section.appendChild(div);
+    });
+}
+
+function loadMore() {
+    visibleCount += 5;
+    renderComments();
+}
+
+/* LOGIN / SIGNUP / PRODUCT SYSTEM */
+let users = JSON.parse(localStorage.getItem("users") || "{}");
+let currentUser = localStorage.getItem("currentUser");
+
+function saveDB(){ localStorage.setItem("users", JSON.stringify(users)); }
+
+function showLogin(){ document.getElementById("loginModal").style.display="flex"; }
+function showSignup(){ document.getElementById("signupModal").style.display="flex"; }
+function openUpload(){ document.getElementById("uploadModal").style.display="flex"; }
+function closeModals(){ document.querySelectorAll('.modal').forEach(m=>m.style.display="none"); }
+
+function signupUser(){
+    let name=document.getElementById("signupName").value;
+    let email=document.getElementById("signupEmail").value;
+    let pass=document.getElementById("signupPass").value;
+    users[email]={name,email,pass,products:[]};
+    saveDB(); closeModals(); alert("Account Created");
+}
+
+function loginUser(){
+    let email=document.getElementById("loginEmail").value;
+    let pass=document.getElementById("loginPass").value;
+    if(users[email] && users[email].pass===pass){
+        currentUser=email;
+        localStorage.setItem("currentUser", email);
+        closeModals(); alert("Login Successful");
+    } else alert("Invalid Credentials");
+}
+
+function logout(){ localStorage.removeItem("currentUser"); alert("Logged Out"); }
+
+function saveProduct(){
+    if(!currentUser){ alert("Login first"); return; }
+    let p={
+        title:document.getElementById("pTitle").value,
+        price:document.getElementById("pPrice").value,
+        uid:document.getElementById("pUID").value
+    };
+    users[currentUser].products.push(p);
+    saveDB(); closeModals(); alert("Product Uploaded");
+}
+
+function openProfile(){
+    if(!currentUser){ alert("Login First"); return; }
+    document.getElementById("homeContent").style.display="none";
+    document.getElementById("profilePage").style.display="block";
+
+    let u=users[currentUser];
+    document.getElementById("proName").innerText=u.name;
+    document.getElementById("proEmail").innerText=u.email;
+
+    let box="";
+    u.products.forEach(p=>{
+        box+=`<div class='product-card'>
+            <h4>${p.title}</h4>
+            <p>Price: ${p.price}</p>
+            <p>UID: ${p.uid}</p>
+        </div>`;
+    });
+    document.getElementById("userProducts").innerHTML=box;
+}
+
+function openHome(){
+    document.getElementById("profilePage").style.display="none";
+    document.getElementById("homeContent").style.display="block";
+}
+</script>
+
+</body>
+</html>
